@@ -8,11 +8,16 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: 1. 检出精确 Commit (c380b96)
-        uses: actions/checkout@v5
+      - name: 1. 拉取 openfi6c_new 分支完整历史
+        uses: actions/checkout@v4
         with:
-          ref: c380b96
+          ref: openfi6c_new
           fetch-depth: 0
+
+      - name: 1.5 切换至精确 Commit (c380b96)
+        run: |
+          git checkout c380b96
+          git rev-parse --short=10 HEAD
 
       - name: 2. 安装 OpenWrt 编译依赖
         run: |
