@@ -33,18 +33,10 @@ jobs:
 
       - name: 4. 还原默认配置并启用 kmod-sched-cake
         run: |
-          ls -la defconfig/ || true
-          CFG=$(find defconfig/ -type f \( -iname "*openfi6c*" -o -iname "*mt7981*" \) | head -n 1)
-          if [ -z "$CFG" ]; then
-            CFG=$(find defconfig/ -type f | head -n 1)
-          fi
-          if [ -n "$CFG" ]; then
-            echo "Using config file: $CFG"
-            cp "$CFG" .config
-          else
-            echo "CONFIG_TARGET_mediatek=y" > .config
-            echo "CONFIG_TARGET_mediatek_filogic=y" >> .config
-          fi
+          diff -u defconfig/mt7981-ax3000-openfi6c.config defconfig/mt7981-ax3000-openfi6c1.config || true
+          cp defconfig/mt7981-ax3000-openfi6c.config .config
+          echo "CONFIG_LOCALVERSION_AUTO=y" >> .config
+          echo "CONFIG_PACKAGE_kmod-wireguard=y" >> .config
           echo "CONFIG_PACKAGE_kmod-sched-cake=m" >> .config
           make defconfig
 
