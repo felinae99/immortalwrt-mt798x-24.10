@@ -1,0 +1,62 @@
+name: Build kmod-sched-cake (c380b96)
+
+on:
+  workflow_dispatch: # 允许在 Actions 页面手动点击按钮触发
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: 1. 检出精确 Commit (c380b96)
+        uses: actions/checkout@v4
+        with:
+          ref: c380b96
+
+      - name: 2. 安装 OpenWrt 编译依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk \
+            gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
+            python3-setuptools rsync swig unzip zlib1g-dev file wget
+
+      - name: 3. 更新并安装 Feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: 4. 还原默认配置并启用 kmod-sched-cake
+        run: |
+          # 查找仓库自带的默认配置文件并应用（若已有 .config 则直接保留）
+          if [ ! -f .config ]; then
+            CFG=$(find . -maxdepth 2 \( -name "*openfi6c*config*" -o -name "defconfig" \) | head -n 1)
+            if [ -n "$CFG" ]; then
+              echo "Using default config: $CFG"
+              cp "$CFG" .config
+            else
+              echo "CONFIG_TARGET_mediatek=y" > .config
+              echo "CONFIG_TARGET_mediatek_filogic=y" >> .config
+            fi
+          fi
+          echo "CONFIG_PACKAGE_kmod-sched-cake=m" >> .config
+          make defconfig
+
+      - name: 5. 单独编译工具链与内核模块
+        run: |
+          make tools/install -j$(nproc)
+          make toolchain/install -j$(nproc)
+          make target/linux/compile -j$(nproc)
+          make package/kernel/linux/compile V=s -j$(nproc)
+
+      - name: 6. 提取产物与 vermagic 哈希信息
+        run: |
+          mkdir -p output
+          find bin/ -name "kmod-sched-cake*.ipk" -exec cp {} output/ \;
+          find build_dir/ -name ".vermagic" -exec cp {} output/vermagic.txt \;
+          ls -lh output/
+
+      - name: 7. 上传编译产物 (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmod-sched-cake-ipk
+          path: output/
