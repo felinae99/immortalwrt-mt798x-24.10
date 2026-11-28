@@ -33,16 +33,17 @@ jobs:
 
       - name: 4. 还原默认配置并启用 kmod-sched-cake
         run: |
-          # 查找仓库自带的默认配置文件并应用（若已有 .config 则直接保留）
-          if [ ! -f .config ]; then
-            CFG=$(find . -maxdepth 2 \( -name "*openfi6c*config*" -o -name "defconfig" \) | head -n 1)
-            if [ -n "$CFG" ]; then
-              echo "Using default config: $CFG"
-              cp "$CFG" .config
-            else
-              echo "CONFIG_TARGET_mediatek=y" > .config
-              echo "CONFIG_TARGET_mediatek_filogic=y" >> .config
-            fi
+          ls -la defconfig/ || true
+          CFG=$(find defconfig/ -type f \( -iname "*openfi6c*" -o -iname "*mt7981*" \) | head -n 1)
+          if [ -z "$CFG" ]; then
+            CFG=$(find defconfig/ -type f | head -n 1)
+          fi
+          if [ -n "$CFG" ]; then
+            echo "Using config file: $CFG"
+            cp "$CFG" .config
+          else
+            echo "CONFIG_TARGET_mediatek=y" > .config
+            echo "CONFIG_TARGET_mediatek_filogic=y" >> .config
           fi
           echo "CONFIG_PACKAGE_kmod-sched-cake=m" >> .config
           make defconfig
