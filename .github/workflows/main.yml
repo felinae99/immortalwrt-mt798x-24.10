@@ -9,9 +9,10 @@ jobs:
 
     steps:
       - name: 1. 检出精确 Commit (c380b96)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: c380b96
+          fetch-depth: 0
 
       - name: 2. 安装 OpenWrt 编译依赖
         run: |
