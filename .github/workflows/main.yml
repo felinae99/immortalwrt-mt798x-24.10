@@ -21,11 +21,12 @@ jobs:
 
       - name: 1.5 切换至精确 Commit (c380b96)
         run: |
-          cp running_kernel.config /tmp/running_kernel.config 2>/dev/null || true
           git checkout c380b96
           git rev-parse --short=10 HEAD
-          cp /tmp/running_kernel.config running_kernel.config 2>/dev/null || true
-          ls -lh running_kernel.config || echo "警告：仓库根目录未找到该文件"
+          # 从 2410 分支单独拉取 running_kernel.config
+          git fetch origin 2410
+          git checkout origin/2410 -- running_kernel.config
+          ls -lh running_kernel.config
 
       - name: 2. 安装 OpenWrt 编译依赖
         run: |
