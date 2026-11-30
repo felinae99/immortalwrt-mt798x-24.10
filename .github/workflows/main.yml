@@ -21,15 +21,11 @@ jobs:
 
       - name: 1.5 切换至精确 Commit (c380b96)
         run: |
-          # 1. 在切换历史 commit 前，先把最新的 workflow 和 kernel config 备份到 /tmp
           cp running_kernel.config /tmp/running_kernel.config 2>/dev/null || true
-          
-          # 2. 切回历史代码
           git checkout c380b96
           git rev-parse --short=10 HEAD
-          
-          # 3. 恢复 running_kernel.config 到当前工作区
           cp /tmp/running_kernel.config running_kernel.config 2>/dev/null || true
+          ls -lh running_kernel.config || echo "警告：仓库根目录未找到该文件"
 
       - name: 2. 安装 OpenWrt 编译依赖
         run: |
@@ -59,12 +55,16 @@ jobs:
           grep "\.vermagic" include/kernel-defaults.mk
           
       - name: 4.3 同步运行中内核的底层配置 (可选)
-        if: hashFiles('running_kernel.config') != ''
         run: |
-          make target/linux/prepare -j$(nproc)
-          cp running_kernel.config build_dir/target-*/linux-*/linux-*/.config
-          echo "CONFIG_NET_SCH_CAKE=m" >> build_dir/target-*/linux-*/linux-*/.config
-          make -C build_dir/target-*/linux-*/linux-* ARCH=arm64 olddefconfig
+          if [ -f "running_kernel.config" ]; then
+            echo "找到 running_kernel.config，正在同步内核配置..."
+            make target/linux/prepare -j$(nproc)
+            cp running_kernel.config build_dir/target-*/linux-*/linux-*/.config
+            echo "CONFIG_NET_SCH_CAKE=m" >> build_dir/target-*/linux-*/linux-*/.config
+            make -C build_dir/target-*/linux-*/linux-* ARCH=arm64 olddefconfig
+          else
+            echo "未找到 running_kernel.config，跳过同步"
+          fi
 
       - name: 4.5 缓存工具链与构建目录
         uses: actions/cache@v4
@@ -73,6 +73,8 @@ jobs:
             staging_dir/host
             staging_dir/hostpkg
             staging_dir/toolchain-*
+            build_dir/host
+            build_dir/hostpkg
           key: immortalwrt-c380b96-toolchain-${{ hashFiles('defconfig/mt7981-ax3000-openfi6c.config') }}
 
       - name: 5. 单独编译工具链与内核模块
