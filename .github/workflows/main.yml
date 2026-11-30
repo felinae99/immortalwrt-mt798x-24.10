@@ -21,8 +21,15 @@ jobs:
 
       - name: 1.5 切换至精确 Commit (c380b96)
         run: |
+          # 1. 在切换历史 commit 前，先把最新的 workflow 和 kernel config 备份到 /tmp
+          cp running_kernel.config /tmp/running_kernel.config 2>/dev/null || true
+          
+          # 2. 切回历史代码
           git checkout c380b96
           git rev-parse --short=10 HEAD
+          
+          # 3. 恢复 running_kernel.config 到当前工作区
+          cp /tmp/running_kernel.config running_kernel.config 2>/dev/null || true
 
       - name: 2. 安装 OpenWrt 编译依赖
         run: |
