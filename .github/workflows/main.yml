@@ -1,7 +1,12 @@
 name: Build kmod-sched-cake (c380b96)
 
 on:
-  workflow_dispatch: # 允许在 Actions 页面手动点击按钮触发
+  workflow_dispatch:
+    inputs:
+      target_vermagic:
+        description: '路由器上 opkg info kernel 查到的 32 位 vermagic MD5'
+        required: true
+        type: string
 
 jobs:
   build:
@@ -31,393 +36,37 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: 4. 还原配置并锁定全量内核符号
+      - name: 4. 还原默认配置并启用 kmod-sched-cake
         run: |
           cp defconfig/mt7981-ax3000-openfi6c.config .config
-          cat << 'EOF' >> .config
-          # 1. 补充 lsmod 中已加载但未在 opkg kmod 列表中单独体现的内核模块包
-          CONFIG_PACKAGE_kmod-sched=y
-          CONFIG_PACKAGE_kmod-sched-connmark=y
-
-          # 2. 路由器已安装的全量 kmod 列表 (153 项)
-          CONFIG_PACKAGE_kmod-asn1-decoder=y
-          CONFIG_PACKAGE_kmod-ata-core=y
-          CONFIG_PACKAGE_kmod-button-hotplug=y
-          CONFIG_PACKAGE_kmod-conninfra=y
-          CONFIG_PACKAGE_kmod-crypto-acompress=y
-          CONFIG_PACKAGE_kmod-crypto-aead=y
-          CONFIG_PACKAGE_kmod-crypto-arc4=y
-          CONFIG_PACKAGE_kmod-crypto-authenc=y
-          CONFIG_PACKAGE_kmod-crypto-cbc=y
-          CONFIG_PACKAGE_kmod-crypto-ccm=y
-          CONFIG_PACKAGE_kmod-crypto-cmac=y
-          CONFIG_PACKAGE_kmod-crypto-crc32=y
-          CONFIG_PACKAGE_kmod-crypto-crc32c=y
-          CONFIG_PACKAGE_kmod-crypto-ctr=y
-          CONFIG_PACKAGE_kmod-crypto-cts=y
-          CONFIG_PACKAGE_kmod-crypto-des=y
-          CONFIG_PACKAGE_kmod-crypto-ecb=y
-          CONFIG_PACKAGE_kmod-crypto-gcm=y
-          CONFIG_PACKAGE_kmod-crypto-gf128=y
-          CONFIG_PACKAGE_kmod-crypto-ghash=y
-          CONFIG_PACKAGE_kmod-crypto-hash=y
-          CONFIG_PACKAGE_kmod-crypto-hmac=y
-          CONFIG_PACKAGE_kmod-crypto-kpp=y
-          CONFIG_PACKAGE_kmod-crypto-lib-chacha20=y
-          CONFIG_PACKAGE_kmod-crypto-lib-chacha20poly1305=y
-          CONFIG_PACKAGE_kmod-crypto-lib-curve25519=y
-          CONFIG_PACKAGE_kmod-crypto-lib-poly1305=y
-          CONFIG_PACKAGE_kmod-crypto-manager=y
-          CONFIG_PACKAGE_kmod-crypto-md4=y
-          CONFIG_PACKAGE_kmod-crypto-md5=y
-          CONFIG_PACKAGE_kmod-crypto-null=y
-          CONFIG_PACKAGE_kmod-crypto-pcompress=y
-          CONFIG_PACKAGE_kmod-crypto-rng=y
-          CONFIG_PACKAGE_kmod-crypto-seqiv=y
-          CONFIG_PACKAGE_kmod-crypto-sha1=y
-          CONFIG_PACKAGE_kmod-crypto-sha256=y
-          CONFIG_PACKAGE_kmod-crypto-sha512=y
-          CONFIG_PACKAGE_kmod-crypto-user=y
-          CONFIG_PACKAGE_kmod-cryptodev=y
-          CONFIG_PACKAGE_kmod-ebtables=y
-          CONFIG_PACKAGE_kmod-ebtables-ipv4=y
-          CONFIG_PACKAGE_kmod-ebtables-ipv6=y
-          CONFIG_PACKAGE_kmod-fs-autofs4=y
-          CONFIG_PACKAGE_kmod-fs-exfat=y
-          CONFIG_PACKAGE_kmod-fs-exportfs=y
-          CONFIG_PACKAGE_kmod-fs-ext4=y
-          CONFIG_PACKAGE_kmod-fs-f2fs=y
-          CONFIG_PACKAGE_kmod-fs-ksmbd=y
-          CONFIG_PACKAGE_kmod-fs-nfs-common=y
-          CONFIG_PACKAGE_kmod-fs-nfs-common-rpcsec=y
-          CONFIG_PACKAGE_kmod-fs-nfsd=y
-          CONFIG_PACKAGE_kmod-fs-ntfs3=y
-          CONFIG_PACKAGE_kmod-fs-vfat=y
-          CONFIG_PACKAGE_kmod-fuse=y
-          CONFIG_PACKAGE_kmod-gpio-button-hotplug=y
-          CONFIG_PACKAGE_kmod-hwmon-core=y
-          CONFIG_PACKAGE_kmod-hwmon-pwmfan=y
-          CONFIG_PACKAGE_kmod-ifb=y
-          CONFIG_PACKAGE_kmod-inet-diag=y
-          CONFIG_PACKAGE_kmod-input-core=y
-          CONFIG_PACKAGE_kmod-ip6tables=y
-          CONFIG_PACKAGE_kmod-ip6tables-extra=y
-          CONFIG_PACKAGE_kmod-ipt-compat-xtables=y
-          CONFIG_PACKAGE_kmod-ipt-conntrack=y
-          CONFIG_PACKAGE_kmod-ipt-conntrack-extra=y
-          CONFIG_PACKAGE_kmod-ipt-core=y
-          CONFIG_PACKAGE_kmod-ipt-extra=y
-          CONFIG_PACKAGE_kmod-ipt-filter=y
-          CONFIG_PACKAGE_kmod-ipt-hashlimit=y
-          CONFIG_PACKAGE_kmod-ipt-iface=y
-          CONFIG_PACKAGE_kmod-ipt-ipmark=y
-          CONFIG_PACKAGE_kmod-ipt-ipopt=y
-          CONFIG_PACKAGE_kmod-ipt-iprange=y
-          CONFIG_PACKAGE_kmod-ipt-ipset=y
-          CONFIG_PACKAGE_kmod-ipt-ipv4options=y
-          CONFIG_PACKAGE_kmod-ipt-nat=y
-          CONFIG_PACKAGE_kmod-ipt-nat-extra=y
-          CONFIG_PACKAGE_kmod-ipt-offload=y
-          CONFIG_PACKAGE_kmod-ipt-proto=y
-          CONFIG_PACKAGE_kmod-ipt-raw6=y
-          CONFIG_PACKAGE_kmod-ipt-tee=y
-          CONFIG_PACKAGE_kmod-ipt-tproxy=y
-          CONFIG_PACKAGE_kmod-ipt-u32=y
-          CONFIG_PACKAGE_kmod-leds-gpio=y
-          CONFIG_PACKAGE_kmod-lib-crc-ccitt=y
-          CONFIG_PACKAGE_kmod-lib-crc16=y
-          CONFIG_PACKAGE_kmod-lib-crc32c=y
-          CONFIG_PACKAGE_kmod-lib-lzo=y
-          CONFIG_PACKAGE_kmod-lib-textsearch=y
-          CONFIG_PACKAGE_kmod-macvlan=y
-          CONFIG_PACKAGE_kmod-mediatek_hnat=y
-          CONFIG_PACKAGE_kmod-mii=y
-          CONFIG_PACKAGE_kmod-mmc=y
-          CONFIG_PACKAGE_kmod-mppe=y
-          CONFIG_PACKAGE_kmod-mt_wifi=y
-          CONFIG_PACKAGE_kmod-nf-conncount=y
-          CONFIG_PACKAGE_kmod-nf-conntrack=y
-          CONFIG_PACKAGE_kmod-nf-conntrack-netlink=y
-          CONFIG_PACKAGE_kmod-nf-conntrack6=y
-          CONFIG_PACKAGE_kmod-nf-dup-inet=y
-          CONFIG_PACKAGE_kmod-nf-flow=y
-          CONFIG_PACKAGE_kmod-nf-ipt=y
-          CONFIG_PACKAGE_kmod-nf-ipt6=y
-          CONFIG_PACKAGE_kmod-nf-log=y
-          CONFIG_PACKAGE_kmod-nf-log6=y
-          CONFIG_PACKAGE_kmod-nf-nat=y
-          CONFIG_PACKAGE_kmod-nf-nathelper=y
-          CONFIG_PACKAGE_kmod-nf-nathelper-extra=y
-          CONFIG_PACKAGE_kmod-nf-reject=y
-          CONFIG_PACKAGE_kmod-nf-reject6=y
-          CONFIG_PACKAGE_kmod-nf-tproxy=y
-          CONFIG_PACKAGE_kmod-nfnetlink=y
-          CONFIG_PACKAGE_kmod-nft-compat=y
-          CONFIG_PACKAGE_kmod-nft-core=y
-          CONFIG_PACKAGE_kmod-nft-fib=y
-          CONFIG_PACKAGE_kmod-nft-nat=y
-          CONFIG_PACKAGE_kmod-nft-offload=y
-          CONFIG_PACKAGE_kmod-nft-tproxy=y
-          CONFIG_PACKAGE_kmod-nls-base=y
-          CONFIG_PACKAGE_kmod-nls-cp437=y
-          CONFIG_PACKAGE_kmod-nls-iso8859-1=y
-          CONFIG_PACKAGE_kmod-nls-utf8=y
-          CONFIG_PACKAGE_kmod-ppp=y
-          CONFIG_PACKAGE_kmod-pppoe=y
-          CONFIG_PACKAGE_kmod-pppox=y
-          CONFIG_PACKAGE_kmod-qmi_wwan_f=y
-          CONFIG_PACKAGE_kmod-qmi_wwan_q=y
-          CONFIG_PACKAGE_kmod-qmi_wwan_s=y
-          CONFIG_PACKAGE_kmod-sched-core=y
-          CONFIG_PACKAGE_kmod-scsi-core=y
-          CONFIG_PACKAGE_kmod-slhc=y
-          CONFIG_PACKAGE_kmod-tcp-bbr=y
-          CONFIG_PACKAGE_kmod-tun=y
-          CONFIG_PACKAGE_kmod-udptunnel4=y
-          CONFIG_PACKAGE_kmod-udptunnel6=y
-          CONFIG_PACKAGE_kmod-usb-acm=y
-          CONFIG_PACKAGE_kmod-usb-core=y
-          CONFIG_PACKAGE_kmod-usb-ehci=y
-          CONFIG_PACKAGE_kmod-usb-net=y
-          CONFIG_PACKAGE_kmod-usb-net-cdc-ether=y
-          CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=y
-          CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=y
-          CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=y
-          CONFIG_PACKAGE_kmod-usb-net-ipheth=y
-          CONFIG_PACKAGE_kmod-usb-net-qmi-wwan=y
-          CONFIG_PACKAGE_kmod-usb-net-rndis=y
-          CONFIG_PACKAGE_kmod-usb-printer=y
-          CONFIG_PACKAGE_kmod-usb-serial=y
-          CONFIG_PACKAGE_kmod-usb-serial-option=y
-          CONFIG_PACKAGE_kmod-usb-serial-qualcomm=y
-          CONFIG_PACKAGE_kmod-usb-serial-wwan=y
-          CONFIG_PACKAGE_kmod-usb-storage=y
-          CONFIG_PACKAGE_kmod-usb-storage-extras=y
-          CONFIG_PACKAGE_kmod-usb-storage-uas=y
-          CONFIG_PACKAGE_kmod-usb-wdm=y
-          CONFIG_PACKAGE_kmod-usb2=y
-          CONFIG_PACKAGE_kmod-usb3=y
-          CONFIG_PACKAGE_kmod-warp=y
-          CONFIG_PACKAGE_kmod-wireguard=y
-          CONFIG_PACKAGE_kmod-zram=y
-
-          # 3. 路由器已安装的全量应用与 LuCI 插件列表 (用于触发关联的 KERNEL_* 选项)
-          CONFIG_PACKAGE_autocore-arm=y
-          CONFIG_PACKAGE_autoksmbd=y
-          CONFIG_PACKAGE_automount=y
-          CONFIG_PACKAGE_bash=y
-          CONFIG_PACKAGE_bc=y
-          CONFIG_PACKAGE_blkid=y
-          CONFIG_PACKAGE_block-mount=y
-          CONFIG_PACKAGE_blockd=y
-          CONFIG_PACKAGE_blockdev=y
-          CONFIG_PACKAGE_ca-bundle=y
-          CONFIG_PACKAGE_ca-certificates=y
-          CONFIG_PACKAGE_cgi-io=y
-          CONFIG_PACKAGE_chinadns-ng=y
-          CONFIG_PACKAGE_coreutils=y
-          CONFIG_PACKAGE_coreutils-base64=y
-          CONFIG_PACKAGE_coreutils-dirname=y
-          CONFIG_PACKAGE_coreutils-nohup=y
-          CONFIG_PACKAGE_coreutils-stat=y
-          CONFIG_PACKAGE_coreutils-timeout=y
-          CONFIG_PACKAGE_curl=y
-          CONFIG_PACKAGE_datconf=y
-          CONFIG_PACKAGE_datconf-lua=y
-          CONFIG_PACKAGE_ddns-go=y
-          CONFIG_PACKAGE_default-settings=y
-          CONFIG_PACKAGE_default-settings-chn=y
-          CONFIG_PACKAGE_dnsmasq-full=y
-          CONFIG_PACKAGE_e2fsprogs=y
-          CONFIG_PACKAGE_ebtables-legacy=y
-          CONFIG_PACKAGE_ebtables-legacy-utils=y
-          CONFIG_PACKAGE_etherwake=y
-          CONFIG_PACKAGE_ethtool=y
-          CONFIG_PACKAGE_f2fsck=y
-          CONFIG_PACKAGE_fdisk=y
-          CONFIG_PACKAGE_firewall4=y
-          CONFIG_PACKAGE_geoview=y
-          CONFIG_PACKAGE_getrandom=y
-          CONFIG_PACKAGE_htop=y
-          CONFIG_PACKAGE_hysteria=y
-          CONFIG_PACKAGE_ip-bridge=y
-          CONFIG_PACKAGE_ip-full=y
-          CONFIG_PACKAGE_ip6tables-extra=y
-          CONFIG_PACKAGE_ip6tables-nft=y
-          CONFIG_PACKAGE_ipset=y
-          CONFIG_PACKAGE_iptables-mod-conntrack-extra=y
-          CONFIG_PACKAGE_iptables-mod-extra=y
-          CONFIG_PACKAGE_iptables-mod-filter=y
-          CONFIG_PACKAGE_iptables-mod-hashlimit=y
-          CONFIG_PACKAGE_iptables-mod-iface=y
-          CONFIG_PACKAGE_iptables-mod-ipmark=y
-          CONFIG_PACKAGE_iptables-mod-ipopt=y
-          CONFIG_PACKAGE_iptables-mod-iprange=y
-          CONFIG_PACKAGE_iptables-mod-ipv4options=y
-          CONFIG_PACKAGE_iptables-mod-nat-extra=y
-          CONFIG_PACKAGE_iptables-mod-proto=y
-          CONFIG_PACKAGE_iptables-mod-tee=y
-          CONFIG_PACKAGE_iptables-mod-tproxy=y
-          CONFIG_PACKAGE_iptables-mod-u32=y
-          CONFIG_PACKAGE_iptables-nft=y
-          CONFIG_PACKAGE_iw=y
-          CONFIG_PACKAGE_iwinfo=y
-          CONFIG_PACKAGE_jansson4=y
-          CONFIG_PACKAGE_jq=y
-          CONFIG_PACKAGE_ksmbd-server=y
-          CONFIG_PACKAGE_kvcedit=y
-          CONFIG_PACKAGE_losetup=y
-          CONFIG_PACKAGE_lsblk=y
-          CONFIG_PACKAGE_lua=y
-          CONFIG_PACKAGE_lua-cjson=y
-          CONFIG_PACKAGE_luci=y
-          CONFIG_PACKAGE_luci-app-cloudflarespeedtest=y
-          CONFIG_PACKAGE_luci-app-ddns-go=y
-          CONFIG_PACKAGE_luci-app-eqos-mtk=y
-          CONFIG_PACKAGE_luci-app-firewall=y
-          CONFIG_PACKAGE_luci-app-ksmbd=y
-          CONFIG_PACKAGE_luci-app-mtwifi-cfg=y
-          CONFIG_PACKAGE_luci-app-nlbwmon=y
-          CONFIG_PACKAGE_luci-app-openclash=y
-          CONFIG_PACKAGE_luci-app-openfi=y
-          CONFIG_PACKAGE_luci-app-package-manager=y
-          CONFIG_PACKAGE_luci-app-passwall2=y
-          CONFIG_PACKAGE_luci-app-qmodem=y
-          CONFIG_PACKAGE_luci-app-qmodem-sms=y
-          CONFIG_PACKAGE_luci-app-qmodem-ttl=y
-          CONFIG_PACKAGE_luci-app-smartdns=y
-          CONFIG_PACKAGE_luci-app-tailscale-community=y
-          CONFIG_PACKAGE_luci-app-turboacc-mtk=y
-          CONFIG_PACKAGE_luci-app-upnp-mtk-adjust=y
-          CONFIG_PACKAGE_luci-app-usb-printer=y
-          CONFIG_PACKAGE_luci-app-wol=y
-          CONFIG_PACKAGE_luci-app-wrtbwmon=y
-          CONFIG_PACKAGE_luci-app-zerotier=y
-          CONFIG_PACKAGE_luci-base=y
-          CONFIG_PACKAGE_luci-compat=y
-          CONFIG_PACKAGE_luci-lib-base=y
-          CONFIG_PACKAGE_luci-lib-chartjs=y
-          CONFIG_PACKAGE_luci-lib-ip=y
-          CONFIG_PACKAGE_luci-lib-ipkg=y
-          CONFIG_PACKAGE_luci-lib-jsonc=y
-          CONFIG_PACKAGE_luci-lib-nixio=y
-          CONFIG_PACKAGE_luci-lib-uqr=y
-          CONFIG_PACKAGE_luci-light=y
-          CONFIG_PACKAGE_luci-lua-runtime=y
-          CONFIG_PACKAGE_luci-mod-admin-full=y
-          CONFIG_PACKAGE_luci-mod-network=y
-          CONFIG_PACKAGE_luci-mod-status=y
-          CONFIG_PACKAGE_luci-mod-system=y
-          CONFIG_PACKAGE_luci-proto-ipv6=y
-          CONFIG_PACKAGE_luci-proto-ppp=y
-          CONFIG_PACKAGE_luci-proto-wireguard=y
-          CONFIG_PACKAGE_luci-theme-argon=y
-          CONFIG_PACKAGE_luci-theme-bootstrap=y
-          CONFIG_PACKAGE_lyaml=y
-          CONFIG_PACKAGE_mhz=y
-          CONFIG_PACKAGE_mii_mgr=y
-          CONFIG_PACKAGE_miniupnpd-mtk-adjust-nftables=y
-          CONFIG_PACKAGE_mkf2fs=y
-          CONFIG_PACKAGE_mtk-smp=y
-          CONFIG_PACKAGE_mtkhqos_util=y
-          CONFIG_PACKAGE_mtwifi-cfg=y
-          CONFIG_PACKAGE_naiveproxy=y
-          CONFIG_PACKAGE_nano=y
-          CONFIG_PACKAGE_nftables-json=y
-          CONFIG_PACKAGE_nlbwmon=y
-          CONFIG_PACKAGE_nping=y
-          CONFIG_PACKAGE_ntfs3-mount=y
-          CONFIG_PACKAGE_odhcp6c=y
-          CONFIG_PACKAGE_odhcpd-ipv6only=y
-          CONFIG_PACKAGE_openssh-keygen=y
-          CONFIG_PACKAGE_openssh-sftp-server=y
-          CONFIG_PACKAGE_openssl-util=y
-          CONFIG_PACKAGE_openwrt-keyring=y
-          CONFIG_PACKAGE_owipcalc=y
-          CONFIG_PACKAGE_p910nd=y
-          CONFIG_PACKAGE_ppp=y
-          CONFIG_PACKAGE_ppp-mod-pppoe=y
-          CONFIG_PACKAGE_quectel-CM-5G-M=y
-          CONFIG_PACKAGE_regs=y
-          CONFIG_PACKAGE_resolveip=y
-          CONFIG_PACKAGE_rpcd=y
-          CONFIG_PACKAGE_rpcd-mod-file=y
-          CONFIG_PACKAGE_rpcd-mod-iwinfo=y
-          CONFIG_PACKAGE_rpcd-mod-luci=y
-          CONFIG_PACKAGE_rpcd-mod-rrdns=y
-          CONFIG_PACKAGE_rpcd-mod-ucode=y
-          CONFIG_PACKAGE_ruby=y
-          CONFIG_PACKAGE_ruby-bigdecimal=y
-          CONFIG_PACKAGE_ruby-date=y
-          CONFIG_PACKAGE_ruby-digest=y
-          CONFIG_PACKAGE_ruby-enc=y
-          CONFIG_PACKAGE_ruby-pstore=y
-          CONFIG_PACKAGE_ruby-psych=y
-          CONFIG_PACKAGE_ruby-stringio=y
-          CONFIG_PACKAGE_ruby-yaml=y
-          CONFIG_PACKAGE_shadowsocks-rust-sslocal=y
-          CONFIG_PACKAGE_shadowsocks-rust-ssserver=y
-          CONFIG_PACKAGE_shadowsocksr-libev-ssr-local=y
-          CONFIG_PACKAGE_shadowsocksr-libev-ssr-redir=y
-          CONFIG_PACKAGE_shadowsocksr-libev-ssr-server=y
-          CONFIG_PACKAGE_shellsync=y
-          CONFIG_PACKAGE_simple-obfs=y
-          CONFIG_PACKAGE_smartdns=y
-          CONFIG_PACKAGE_switch=y
-          CONFIG_PACKAGE_tailscale=y
-          CONFIG_PACKAGE_tc-tiny=y
-          CONFIG_PACKAGE_tcpdump=y
-          CONFIG_PACKAGE_tcping=y
-          CONFIG_PACKAGE_terminfo=y
-          CONFIG_PACKAGE_tom_modem=y
-          CONFIG_PACKAGE_tuic-client=y
-          CONFIG_PACKAGE_ubi-utils=y
-          CONFIG_PACKAGE_ucode=y
-          CONFIG_PACKAGE_ucode-mod-fs=y
-          CONFIG_PACKAGE_ucode-mod-html=y
-          CONFIG_PACKAGE_ucode-mod-lua=y
-          CONFIG_PACKAGE_ucode-mod-math=y
-          CONFIG_PACKAGE_ucode-mod-nl80211=y
-          CONFIG_PACKAGE_ucode-mod-rtnl=y
-          CONFIG_PACKAGE_ucode-mod-ubus=y
-          CONFIG_PACKAGE_ucode-mod-uci=y
-          CONFIG_PACKAGE_uhttpd=y
-          CONFIG_PACKAGE_uhttpd-mod-ubus=y
-          CONFIG_PACKAGE_unzip=y
-          CONFIG_PACKAGE_usbids=y
-          CONFIG_PACKAGE_usbutils=y
-          CONFIG_PACKAGE_usign=y
-          CONFIG_PACKAGE_v2ray-geoip=y
-          CONFIG_PACKAGE_v2ray-geosite=y
-          CONFIG_PACKAGE_v2ray-plugin=y
-          CONFIG_PACKAGE_wg-installer-server=y
-          CONFIG_PACKAGE_wget-ssl=y
-          CONFIG_PACKAGE_wifi-dats=y
-          CONFIG_PACKAGE_wifi-scripts=y
-          CONFIG_PACKAGE_wireguard-tools=y
-          CONFIG_PACKAGE_wireless-regdb=y
-          CONFIG_PACKAGE_wireless-tools=y
-          CONFIG_PACKAGE_wrtbwmon=y
-          CONFIG_PACKAGE_wsdd2=y
-          CONFIG_PACKAGE_xray-core=y
-          CONFIG_PACKAGE_xtables-nft=y
-          CONFIG_PACKAGE_zerotier=y
-          CONFIG_PACKAGE_zlib=y
-          CONFIG_PACKAGE_zram-swap=y
-
-          # 4. 目标单独编译的 SQM CAKE 模块
-          CONFIG_PACKAGE_kmod-sched-cake=m
-          EOF
+          echo "CONFIG_LOCALVERSION_AUTO=y" >> .config
+          echo "CONFIG_PACKAGE_kmod-wireguard=y" >> .config
+          echo "CONFIG_PACKAGE_kmod-sched-cake=m" >> .config
           make defconfig
 
-      - name: 4.5 缓存工具链与宿主构建目录
+      - name: 4.2 强制锁定内核 vermagic 哈希
+        run: |
+          TARGET_HASH="${{ github.event.inputs.target_vermagic }}"
+          echo "正在锁定目标 vermagic: ${TARGET_HASH}"
+          sed -i "s|grep '=\[ym\]'.*\.vermagic|echo \"${TARGET_HASH}\" > \$(LINUX_DIR)/.vermagic|g" include/kernel-defaults.mk
+          grep "\.vermagic" include/kernel-defaults.mk
+          
+      - name: 4.3 同步运行中内核的底层配置 (可选)
+        if: hashFiles('running_kernel.config') != ''
+        run: |
+          make target/linux/prepare -j$(nproc)
+          cp running_kernel.config build_dir/target-*/linux-*/linux-*/.config
+          echo "CONFIG_NET_SCH_CAKE=m" >> build_dir/target-*/linux-*/linux-*/.config
+          make -C build_dir/target-*/linux-*/linux-* ARCH=arm64 olddefconfig
+
+      - name: 4.5 缓存工具链与构建目录
         uses: actions/cache@v4
         with:
           path: |
             staging_dir/host
             staging_dir/hostpkg
             staging_dir/toolchain-*
-          key: immortalwrt-c380b96-toolchain-v1
+          key: immortalwrt-c380b96-toolchain-${{ hashFiles('defconfig/mt7981-ax3000-openfi6c.config') }}
 
       - name: 5. 单独编译工具链与内核模块
         run: |
@@ -431,6 +80,8 @@ jobs:
           mkdir -p output
           find bin/ -name "kmod-sched-cake*.ipk" -exec cp {} output/ \;
           find build_dir/ -name ".vermagic" -exec cp {} output/vermagic.txt \;
+          echo "=== 最终生成的 vermagic 内容 ==="
+          cat output/vermagic.txt
           ls -lh output/
 
       - name: 7. 上传编译产物 (Artifacts)
