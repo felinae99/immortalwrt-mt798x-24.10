@@ -60,9 +60,16 @@ jobs:
           if [ -f "running_kernel.config" ]; then
             echo "找到 running_kernel.config，正在同步内核配置..."
             make target/linux/prepare -j$(nproc)
-            cp running_kernel.config build_dir/target-*/linux-*/linux-*/.config
-            echo "CONFIG_NET_SCH_CAKE=m" >> build_dir/target-*/linux-*/linux-*/.config
-            make -C build_dir/target-*/linux-*/linux-* ARCH=arm64 olddefconfig
+            LINUX_DIR=$(find build_dir/target-*/linux-* -maxdepth 1 -type d -name "linux-*" | head -n 1)
+            if [ -z "$LINUX_DIR" ]; then
+              echo "错误：未找到解压后的内核源码目录"
+              ls -la build_dir/target-*/linux-* || true
+              exit 1
+            fi
+            echo "定位到内核目录: ${LINUX_DIR}"
+            cp running_kernel.config "${LINUX_DIR}/.config"
+            echo "CONFIG_NET_SCH_CAKE=m" >> "${LINUX_DIR}/.config"
+            make -C "${LINUX_DIR}" ARCH=arm64 olddefconfig
           else
             echo "未找到 running_kernel.config，跳过同步"
           fi
