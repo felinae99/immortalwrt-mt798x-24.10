@@ -60,7 +60,7 @@ jobs:
           if [ -f "running_kernel.config" ]; then
             echo "找到 running_kernel.config，正在同步内核配置..."
             make target/linux/prepare -j$(nproc)
-            LINUX_DIR=$(find build_dir/target-*/linux-* -maxdepth 1 -type d -name "linux-*" | head -n 1)
+            LINUX_DIR=$(find build_dir/target-*/linux-* -mindepth 1 -maxdepth 1 -type d -name "linux-[0-9]*" | head -n 1)
             if [ -z "$LINUX_DIR" ]; then
               echo "错误：未找到解压后的内核源码目录"
               ls -la build_dir/target-*/linux-* || true
